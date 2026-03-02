@@ -1,0 +1,384 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — Kerala Odyssey{% endblock %}
+{% block content %}
+
+<style>
+.admin-page {
+    padding: 60px 6%;
+    min-height: calc(100vh - 72px);
+    background: var(--cream);
+}
+
+.admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 48px;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.admin-eyebrow {
+    font-size: 0.72rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.admin-eyebrow::before {
+    content: ''; display: block;
+    width: 30px; height: 1px;
+    background: var(--gold);
+}
+
+.admin-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.8rem;
+    font-weight: 300;
+    color: var(--deep);
+    line-height: 1.1;
+}
+
+/* STAT CARDS */
+.stat-cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 40px;
+}
+
+.stat-card {
+    background: white;
+    padding: 24px 28px;
+    border: 1px solid #E5DDD0;
+    border-radius: 2px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.08);
+}
+
+.stat-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 100%; height: 3px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+}
+
+.stat-card:hover::after { transform: scaleX(1); }
+
+.stat-card-icon {
+    font-size: 1.8rem;
+    margin-bottom: 12px;
+    display: block;
+}
+
+.stat-card-value {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.5rem;
+    font-weight: 600;
+    color: var(--deep);
+    line-height: 1;
+    margin-bottom: 4px;
+}
+
+.stat-card-label {
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+/* TABLE */
+.table-card {
+    background: white;
+    border: 1px solid #E5DDD0;
+    border-radius: 2px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+}
+
+.table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px 32px;
+    border-bottom: 1px solid #E5DDD0;
+    background: var(--cream2);
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.table-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    color: var(--deep);
+}
+
+.search-input {
+    padding: 8px 16px;
+    border: 1px solid #E5DDD0;
+    border-radius: 2px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    color: var(--deep);
+    background: white;
+    outline: none;
+    width: 220px;
+    transition: border-color 0.3s;
+}
+
+.search-input:focus { border-color: var(--gold); }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+thead {
+    background: var(--deep);
+}
+
+thead th {
+    padding: 14px 24px;
+    text-align: left;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.65);
+    font-weight: 400;
+}
+
+tbody tr {
+    border-bottom: 1px solid #F0E8D8;
+    transition: background 0.2s;
+}
+
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: rgba(201,168,76,0.04); }
+
+tbody td {
+    padding: 16px 24px;
+    font-size: 0.9rem;
+    color: var(--text);
+    vertical-align: middle;
+}
+
+.id-badge {
+    display: inline-block;
+    width: 28px; height: 28px;
+    background: var(--deep);
+    color: var(--gold);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+}
+
+.name-cell {
+    font-weight: 500;
+    color: var(--deep);
+}
+
+.dest-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    background: rgba(26,107,107,0.08);
+    color: var(--teal);
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.date-cell {
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+.delete-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 16px;
+    background: transparent;
+    color: #E05252;
+    border: 1px solid rgba(224,82,82,0.3);
+    border-radius: 2px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    transition: all 0.3s;
+    cursor: pointer;
+}
+
+.delete-btn:hover {
+    background: #E05252;
+    color: white;
+    border-color: #E05252;
+    text-decoration: none;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 80px 40px;
+}
+
+.empty-icon { font-size: 3rem; margin-bottom: 16px; opacity: 0.4; }
+
+.empty-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem;
+    color: var(--muted);
+    margin-bottom: 8px;
+}
+
+.empty-sub {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 24px;
+}
+
+@media (max-width: 900px) {
+    .stat-cards { grid-template-columns: repeat(2, 1fr); }
+    table { display: block; overflow-x: auto; }
+}
+
+@media (max-width: 500px) {
+    .stat-cards { grid-template-columns: 1fr; }
+}
+</style>
+
+<div class="admin-page">
+
+    <!-- HEADER -->
+    <div class="admin-header">
+        <div>
+            <div class="admin-eyebrow">Management Console</div>
+            <h1 class="admin-title">Admin Dashboard</h1>
+        </div>
+        <a href="{% url 'booking' %}" style="display:inline-flex; align-items:center; gap:8px; padding:12px 24px; background:var(--deep); color:white; text-decoration:none; font-size:0.82rem; letter-spacing:0.1em; text-transform:uppercase; transition:all 0.3s; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));"
+           onmouseover="this.style.background='var(--gold)'; this.style.color='var(--deep)';"
+           onmouseout="this.style.background='var(--deep)'; this.style.color='white';">
+            + New Booking
+        </a>
+    </div>
+
+    <!-- STAT CARDS -->
+    {% with total=bookings|length %}
+    <div class="stat-cards">
+        <div class="stat-card reveal">
+            <span class="stat-card-icon">📋</span>
+            <div class="stat-card-value">{{ total }}</div>
+            <div class="stat-card-label">Total Bookings</div>
+        </div>
+        <div class="stat-card reveal">
+            <span class="stat-card-icon">🏔️</span>
+            <div class="stat-card-value">
+                {% with count=0 %}
+                    {% for b in bookings %}{% if b.destination == "Munnar" %}{% with count=count|add:1 %}{% endwith %}{% endif %}{% endfor %}
+                {% endwith %}
+                {{ bookings|length }}
+            </div>
+            <div class="stat-card-label">Active Trips</div>
+        </div>
+        <div class="stat-card reveal">
+            <span class="stat-card-icon">🌿</span>
+            <div class="stat-card-value">4</div>
+            <div class="stat-card-label">Destinations</div>
+        </div>
+        <div class="stat-card reveal">
+            <span class="stat-card-icon">⭐</span>
+            <div class="stat-card-value">4.9</div>
+            <div class="stat-card-label">Avg Rating</div>
+        </div>
+    </div>
+    {% endwith %}
+
+    <!-- TABLE -->
+    <div class="table-card reveal">
+        <div class="table-header">
+            <div class="table-title">All Travel Bookings</div>
+            <input type="text" class="search-input" placeholder="🔍  Search bookings..." id="searchInput" oninput="filterTable()">
+        </div>
+
+        {% if bookings %}
+        <table id="bookingsTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Traveller Name</th>
+                    <th>Destination</th>
+                    <th>Journey Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in bookings %}
+                <tr>
+                    <td><div class="id-badge">{{ row.id }}</div></td>
+                    <td><span class="name-cell">{{ row.name }}</span></td>
+                    <td>
+                        <span class="dest-pill">
+                            {% if row.destination == "Munnar" %}🏔️
+                            {% elif row.destination == "Alleppey" %}🚣
+                            {% elif row.destination == "Thekkady" %}🐘
+                            {% elif row.destination == "Varkala" %}🌊
+                            {% else %}📍{% endif %}
+                            {{ row.destination }}
+                        </span>
+                    </td>
+                    <td><span class="date-cell">📅 {{ row.date }}</span></td>
+                    <td>
+                        <a href="{% url 'delete_booking' row.id %}"
+                           class="delete-btn"
+                           onclick="return confirm('Remove {{ row.name }}\'s booking to {{ row.destination }}?')">
+                            🗑 Delete
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">🗺️</div>
+            <div class="empty-text">No bookings yet</div>
+            <div class="empty-sub">When travellers book their Kerala journeys, they'll appear here.</div>
+            <a href="{% url 'booking' %}" style="display:inline-flex; padding:12px 28px; background:var(--deep); color:white; text-decoration:none; font-size:0.82rem; letter-spacing:0.1em; text-transform:uppercase;">
+                Add First Booking
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+
+<script>
+function filterTable() {
+    const query = document.getElementById('searchInput').value.toLowerCase();
+    const rows = document.querySelectorAll('#bookingsTable tbody tr');
+    rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        row.style.display = text.includes(query) ? '' : 'none';
+    });
+}
+</script>
+
+{% endblock %}
